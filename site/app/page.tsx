@@ -1,205 +1,237 @@
+"use client";
+
+import { useState } from "react";
+
 export default function Home() {
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
+    "idle"
+  );
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "loading") {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const payload = {
+      name: String(formData.get("name") || ""),
+      email: String(formData.get("email") || ""),
+      message: String(formData.get("message") || ""),
+    };
+
+    setStatus("loading");
+
+    try {
+      const response = await fetch("/api/lead", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error("Request failed");
+      }
+
+      setStatus("success");
+      event.currentTarget.reset();
+    } catch (error) {
+      console.error(error);
+      setStatus("error");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white text-zinc-900">
-      {/* Header */}
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <div className="text-lg font-semibold">menudelgiorno.it</div>
         <a
-          href="#demo"
-          className="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
+          href="#contatti"
+          className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800"
         >
-          Richiedi una demo
+          Prenota una demo
         </a>
       </header>
 
-      {/* Hero */}
-      <main className="mx-auto max-w-5xl px-6">
-        <section className="grid gap-10 py-16 md:grid-cols-2 md:items-center">
-          <div className="space-y-5">
-            <h1 className="text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-              Il menù del giorno, sempre aggiornato.
-              <span className="block text-zinc-600">Senza sbatti.</span>
-            </h1>
-
-            <p className="text-lg text-zinc-600">
-              Una soluzione basata su automazioni n8n per ristoratori: pubblichi il menù
-              una volta, e lui si aggiorna dove serve (sito, social, messaggistica).
+      <main className="mx-auto max-w-6xl px-6">
+        <section className="grid gap-10 py-16 md:grid-cols-[1.1fr,0.9fr] md:items-center">
+          <div className="space-y-6">
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-zinc-400">
+              Automazioni per ristoratori italiani
             </p>
-
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
+              Il menù del giorno sempre online, pronto da condividere ovunque.
+            </h1>
+            <p className="text-lg text-zinc-600">
+              menudelgiorno.it sincronizza il tuo foglio con sito, WhatsApp e
+              Instagram: aggiorni il menù una sola volta e lui si pubblica da
+              solo, ogni mattina.
+            </p>
             <div className="flex flex-wrap gap-3">
               <a
-                href="#demo"
-                className="rounded-xl bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-800"
+                href="#contatti"
+                className="rounded-full bg-zinc-900 px-6 py-3 text-sm font-medium text-white hover:bg-zinc-800"
               >
                 Richiedi una demo
               </a>
               <a
-                href="#come-funziona"
-                className="rounded-xl border border-zinc-200 px-5 py-3 text-sm font-medium hover:bg-zinc-50"
+                href="#benefici"
+                className="rounded-full border border-zinc-200 px-6 py-3 text-sm font-medium hover:bg-zinc-50"
               >
-                Come funziona
+                Scopri i benefici
               </a>
             </div>
-
             <div className="flex flex-wrap gap-2 text-xs text-zinc-500">
               <span className="rounded-full border border-zinc-200 px-3 py-1">
-                Pensato per ristoratori
+                Setup in 48 ore
               </span>
               <span className="rounded-full border border-zinc-200 px-3 py-1">
-                Automazioni n8n
+                Integrato con Google Sheets
               </span>
               <span className="rounded-full border border-zinc-200 px-3 py-1">
-                Setup rapido
+                Supporto dedicato
               </span>
             </div>
           </div>
 
-          {/* Mock card */}
           <div className="rounded-3xl border border-zinc-200 bg-zinc-50 p-6">
             <div className="rounded-2xl bg-white p-5 shadow-sm">
-              <div className="text-sm font-semibold">Esempio menù di oggi</div>
-              <div className="mt-3 space-y-2 text-sm text-zinc-700">
+              <div className="text-sm font-semibold">Menù del giorno</div>
+              <div className="mt-4 space-y-3 text-sm text-zinc-700">
                 <div className="flex items-center justify-between">
-                  <span>🍝 Pasta del giorno</span>
-                  <span className="text-zinc-500">€ 9</span>
+                  <span>🍝 Lasagne della casa</span>
+                  <span className="text-zinc-500">€ 10</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span>🥗 Insalata mista</span>
-                  <span className="text-zinc-500">€ 7</span>
+                  <span>🥩 Tagliata di manzo</span>
+                  <span className="text-zinc-500">€ 16</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span>🐟 Piatto speciale</span>
-                  <span className="text-zinc-500">€ 14</span>
+                  <span>🍮 Tiramisù artigianale</span>
+                  <span className="text-zinc-500">€ 6</span>
                 </div>
               </div>
-
-              <div className="mt-5 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600">
-                “Aggiorna automaticamente: Google Sheet → sito → WhatsApp → Instagram”
+              <div className="mt-5 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600">
+                Dal tuo Sheet a tutti i canali: un solo aggiornamento, zero
+                stress.
               </div>
             </div>
           </div>
         </section>
 
-        {/* Benefits */}
-        <section className="py-10">
-          <h2 className="text-2xl font-semibold tracking-tight">Perché ti conviene</h2>
+        <section id="benefici" className="py-12">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            Benefici immediati per il tuo ristorante
+          </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <div className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-sm font-semibold">Meno tempo al PC</div>
+              <div className="text-sm font-semibold">Risparmi tempo ogni giorno</div>
               <p className="mt-2 text-sm text-zinc-600">
-                Niente copia/incolla ogni giorno su mille canali.
+                Niente più copie manuali su social e chat: aggiorni una volta e
+                basta.
               </p>
             </div>
             <div className="rounded-2xl border border-zinc-200 p-5">
               <div className="text-sm font-semibold">Più clienti informati</div>
               <p className="mt-2 text-sm text-zinc-600">
-                Menù sempre aggiornato = meno domande e più prenotazioni.
+                Menù sempre online significa meno chiamate e più prenotazioni.
               </p>
             </div>
             <div className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-sm font-semibold">Automazioni su misura</div>
+              <div className="text-sm font-semibold">Comunicazione coerente</div>
               <p className="mt-2 text-sm text-zinc-600">
-                Si adatta al tuo flusso: Sheet, form, gestionale, ecc.
+                Sito, WhatsApp e Instagram mostrano gli stessi piatti in tempo
+                reale.
               </p>
             </div>
           </div>
         </section>
 
-        {/* How it works */}
-        <section id="come-funziona" className="py-10">
-          <h2 className="text-2xl font-semibold tracking-tight">Come funziona</h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
-            <li className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-xs text-zinc-500">STEP 1</div>
-              <div className="mt-1 text-sm font-semibold">Inserisci il menù</div>
+        <section className="py-12">
+          <h2 className="text-2xl font-semibold tracking-tight">Casi d’uso</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-zinc-200 p-5">
+              <div className="text-xs font-semibold uppercase text-zinc-400">
+                Sheet → Sito
+              </div>
               <p className="mt-2 text-sm text-zinc-600">
-                In un formato semplice: Google Sheet o un form.
+                Il menù pubblicato sul sito si aggiorna da solo ogni mattina.
               </p>
-            </li>
-            <li className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-xs text-zinc-500">STEP 2</div>
-              <div className="mt-1 text-sm font-semibold">n8n automatizza</div>
+            </div>
+            <div className="rounded-2xl border border-zinc-200 p-5">
+              <div className="text-xs font-semibold uppercase text-zinc-400">
+                Sheet → WhatsApp
+              </div>
               <p className="mt-2 text-sm text-zinc-600">
-                L’automazione prende i dati e li prepara per i canali.
+                Invia il menù alla tua lista broadcast con un click.
               </p>
-            </li>
-            <li className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-xs text-zinc-500">STEP 3</div>
-              <div className="mt-1 text-sm font-semibold">Pubblicazione</div>
+            </div>
+            <div className="rounded-2xl border border-zinc-200 p-5">
+              <div className="text-xs font-semibold uppercase text-zinc-400">
+                Sheet → Instagram
+              </div>
               <p className="mt-2 text-sm text-zinc-600">
-                Sito, social o messaggi: tutto aggiornato in automatico.
+                Post o storie pronte in automatico con i piatti del giorno.
               </p>
-            </li>
-          </ol>
+            </div>
+          </div>
         </section>
 
-        {/* CTA + simple form (placeholder) */}
-        <section id="demo" className="py-14">
+        <section id="contatti" className="py-14">
           <div className="rounded-3xl border border-zinc-200 bg-zinc-50 p-8">
             <h2 className="text-2xl font-semibold tracking-tight">
-              Vuoi vederlo in azione?
+              Vuoi vedere menudelgiorno.it in azione?
             </h2>
             <p className="mt-2 text-sm text-zinc-600">
-              Lascia i tuoi contatti: ti scrivo e ti faccio vedere la demo.
+              Raccontaci il tuo ristorante: ti rispondiamo con una demo dedicata.
             </p>
 
-            <form className="mt-6 grid gap-3 md:grid-cols-3">
+            <form className="mt-6 grid gap-3 md:grid-cols-3" onSubmit={handleSubmit}>
               <input
+                required
+                name="name"
                 className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-zinc-200"
-                placeholder="Nome ristorante"
+                placeholder="Nome e ristorante"
               />
               <input
+                required
+                type="email"
+                name="email"
                 className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-zinc-200"
                 placeholder="Email"
               />
               <button
-                type="button"
+                type="submit"
                 className="rounded-xl bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-800"
+                disabled={status === "loading"}
               >
-                Richiedi demo
+                {status === "loading" ? "Invio..." : "Richiedi demo"}
               </button>
+              <textarea
+                name="message"
+                className="md:col-span-3 h-24 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-zinc-200"
+                placeholder="Che tipo di menù aggiorni e quante volte a settimana?"
+              />
             </form>
 
-            <p className="mt-3 text-xs text-zinc-500">
-              (Poi lo colleghiamo al webhook n8n: qui è ancora “finto”.)
-            </p>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="py-10">
-          <h2 className="text-2xl font-semibold tracking-tight">FAQ</h2>
-          <div className="mt-6 grid gap-4">
-            <div className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-sm font-semibold">
-                Serve saper programmare?
-              </div>
-              <p className="mt-2 text-sm text-zinc-600">
-                No. La soluzione è pensata per essere configurata in modo guidato.
+            {status === "success" && (
+              <p className="mt-4 text-sm font-medium text-emerald-600">
+                Richiesta inviata
               </p>
-            </div>
-            <div className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-sm font-semibold">
-                Posso collegare WhatsApp/Instagram?
-              </div>
-              <p className="mt-2 text-sm text-zinc-600">
-                Dipende dal canale e dalle integrazioni disponibili: l’obiettivo è
-                automatizzare il più possibile, in modo sicuro.
+            )}
+            {status === "error" && (
+              <p className="mt-4 text-sm font-medium text-red-600">
+                Qualcosa è andato storto, riprova.
               </p>
-            </div>
-            <div className="rounded-2xl border border-zinc-200 p-5">
-              <div className="text-sm font-semibold">
-                Quanto tempo serve per partire?
-              </div>
-              <p className="mt-2 text-sm text-zinc-600">
-                Se hai già il flusso del menù, si può partire rapidamente.
-              </p>
-            </div>
+            )}
           </div>
         </section>
 
         <footer className="py-10 text-sm text-zinc-500">
-          © {new Date().getFullYear()} menudelgiorno.it — Automazioni per ristoratori
+          © {new Date().getFullYear()} menudelgiorno.it — Automazioni per
+          ristoratori
         </footer>
       </main>
     </div>
